@@ -2,6 +2,8 @@
 from pathlib import Path
 from io import BytesIO
 import hashlib
+import json
+from pack import encode
 import sqlite3
 import urllib.request
 import pandas as pd
@@ -41,8 +43,13 @@ def main():
     df = pd.read_csv(BytesIO(raw), compression="zip", parse_dates=["timestamp"])
     validate(df)
     with sqlite3.connect(":memory:") as db:
+        queries = []
         df.to_sql("payments", db, index=False)
         cube = pd.read_sql_query((ROOT / "analysis.sql").read_text(), db)
+        for query in (ROOT / "questions.sql").read_text().strip().split("\n\n"):
+            title, sql = query.split("\n", 1)
+            result = pd.read_sql_query(sql, db)
+            queries.append([title[3:], sql, result.columns.tolist(), result.values.tolist()])
     expected = [len(df), df.transaction_status.eq("FAILED").sum(), df.fraud_flag.sum(),
                 df.loc[df.transaction_status.eq("SUCCESS"), "amount (INR)"].sum()]
     if cube[["attempts", "failures", "flags", "successful_inr"]].sum().tolist() != expected:
@@ -59,8 +66,22 @@ def main():
             chi, p, dof, _ = chi2_contingency([g.failures, g.attempts - g.failures])
             print(f"Network vs. failure: chi-square={chi:.4f}, df={dof}, p={p:.5f}")
         g.to_csv(out / (col.replace(" ", "_") + ".csv"))
+    tests = []
+    for column, outcome in [("network_type", "transaction_status"),
+                            ("device_type", "fraud_flag"),
+                            ("transaction type", "transaction_status")]:
+        stat, p, dof, freq = chi2_contingency(pd.crosstab(df[column], df[outcome]))
+        if freq.min() < 5:
+            raise ValueError("Sparse contingency table")
+        tests.append([column, outcome, float(stat), int(dof), float(p)])
+    pd.DataFrame(tests, columns=["factor", "outcome", "chi2", "df", "p"]).to_csv(out/"tests.csv", index=False)
+    labels, widths, scripts = encode(df, ROOT)
     template = (ROOT / "template.html").read_text(encoding="utf-8")
-    (ROOT / "index.html").write_text(template.replace("__DATA__", cube.to_json(orient="records")), encoding="utf-8")
+    meta = dict(labels=labels, widths=widths, queries=queries, tests=tests)
+    import inspect
+    meta["python"] = [inspect.getsource(validate), inspect.getsource(encode)]
+    html = template.replace("__META__", json.dumps(meta).replace("<", r"\u003c"))
+    (ROOT / "index.html").write_text(html.replace("__PARTS__", scripts), encoding="utf-8")
     print("Attempts, failures, flags, successful INR", expected)
 
 

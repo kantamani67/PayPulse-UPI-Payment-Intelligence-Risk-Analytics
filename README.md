@@ -8,6 +8,20 @@
 
 ![Dashboard showing payment volume and failure rates across four networks](reports/dashboard.png)
 
+## Explore five dashboards
+
+| Dashboard | Question | CSV breakdown |
+|---|---|---|
+| Executive | How do volume and value differ by payment type? | Payment type |
+| Transactions | When is demand highest? | Recorded hour |
+| Fraud flags | Where do flagged attempts concentrate? | Device |
+| Banks | Which banks handle the most attempts on each side? | Sender bank |
+| Demographics | How do sender and receiver groups compare? | Sender state |
+
+Combine month, payment type, network, device, sender state and sender bank. Filters persist across tabs. **Export CSV** saves the selected breakdown with its filters. The hero, insights and statistical tests describe the full sample.
+
+**Try this example.** Select January, P2P, 4G, Android, Maharashtra and SBI. The intersection contains 175 attempts. Switch tabs or export any breakdown and verify that its counts sum to 175.
+
 ## Results
 
 | Metric | Observed |
@@ -33,7 +47,7 @@ A Pearson chi-square test of network and payment outcome gives χ²(3) = 3.853, 
 
 ## Explore and reproduce
 
-Extract the project ZIP and open `index.html` locally in a browser. Filter by payment type or network. Rates are recalculated from counts for each selection. The dashboard embeds only aggregated data.
+Extract the project ZIP and open `index.html` locally in a browser. Keep the assets folder, app.js and style.css alongside index.html. Rates are recalculated from counts for each selection. The dashboard embeds only aggregated data.
 
 To rebuild with Python 3.11 or 3.12, run these commands in the project folder.
 
@@ -42,9 +56,13 @@ python -m pip install -r requirements.txt
 python build.py
 ```
 
-The script checks the archive digest, validates nine data conditions, runs SQLite in memory and reconciles the totals against pandas. It rewrites the dashboard and six CSV reports. The first run downloads the dataset from Kaggle and caches it in `data/upi.zip`. Later runs can use that copy offline. If Kaggle changes the archive, review the version before changing its checksum.
+The script checks the archive digest, validates nine data conditions, runs SQLite in memory and reconciles the totals against pandas. It rewrites the dashboard and seven CSV reports. The first run downloads the dataset from Kaggle and caches it in `data/upi.zip`. Later runs can use that copy offline. If Kaggle changes the archive, review the version before changing its checksum.
 
 Additional tables cover [payment type](reports/transaction_type.csv), [sender bank](reports/sender_bank.csv), [sender state](reports/sender_state.csv) and [monthly segments](reports/segments.csv).
+
+[Five SQL questions](questions.sql) run against the same SQLite table on each build. [Statistical results](reports/tests.csv) include tests for payment type, network and device. The [encoder](pack.py) stores each attempt in seven bytes without identifiers. The dashboard decodes the records locally and recalculates totals from matching rows.
+
+Run `python test_dashboard.py` after installing Playwright with `python -m pip install playwright` and `python -m playwright install chromium` to compare browser results with pandas.
 
 ## Scope and credits
 

@@ -1,0 +1,4 @@
+factor,outcome,chi2,df,p
+network_type,transaction_status,3.852687984284192,3,0.27781682872130475
+device_type,fraud_flag,0.456517540979728,2,0.795918273023547
+transaction type,transaction_status,0.9356555708138046,3,0.8168158753186776

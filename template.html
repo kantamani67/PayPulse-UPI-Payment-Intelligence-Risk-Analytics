@@ -1,40 +1,53 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PayPulse | UPI payments</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:#112e33;font:15px system-ui;font-variant-numeric:tabular-nums}main{max-width:1140px;margin:auto;padding:30px 4%}header,.filters,.row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #ccd9d6;padding-bottom:18px}b{font-size:23px;letter-spacing:-1px}em{font-style:normal;color:#067662}small,label,footer{color:#486266}h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.05em;margin:26px 0 14px}select,button{background:white;color:inherit;padding:9px 12px;border-radius:6px;border:1px solid #b8cac6;font:inherit;margin-left:6px}button{cursor:pointer;margin-left:auto}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0}article,section{padding:20px;background:white;border-radius:12px;border:1px solid #dbe6e4}strong{display:block;font-size:clamp(21px,3vw,31px);letter-spacing:-.04em;margin-top:6px}article:first-child{background:#103d40;color:white}article:first-child small{color:#c6e5df}h2{font-size:18px;margin:0 0 6px}.chart{display:flex;gap:2%;height:215px;margin-top:14px}.col{display:flex;flex:1;flex-direction:column;justify-content:end;text-align:center;gap:6px;font-size:12px}.bar{background:#128071;border-radius:4px 4px 0 0}.col:hover .bar{background:#da8238}.panels{display:grid;grid-template-columns:1.6fr 1fr;gap:14px}.track{height:9px;background:#e8eeec;border-radius:4px;overflow:hidden;margin-top:7px}.track div{height:100%;background:#d7782b}.row{justify-content:space-between;margin-top:21px}footer{line-height:1.6;margin-top:18px;font-size:13px}p{margin:12px 0 0} @media(max-width:850px){.panels{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}.chart{gap:1%}.col{font-size:10px}.col span{display:none}article,section{padding:12px}main{padding:16px 3%}}
-</style>
-<main><header><b>Pay<em>Pulse</em></b><small>SYNTHETIC UPI DATA &nbsp; / &nbsp; 01 JAN – 30 DEC 2024</small></header>
-<h1>Payment reliability</h1>
-<div class="filters"><label>Payment type<select id="kind"><option value="">All types</option></select></label><label>Network<select id="network"><option value="">All networks</option></select></label><button id="reset">Reset filters</button></div>
-<div id="metrics" class="grid" aria-live="polite"></div>
-<div class="panels"><section><h2>Monthly attempts</h2><small>December covers 30 days. Hover for exact totals.</small><div class="chart" id="chart"></div></section>
-<section><h2>Failure rate by network</h2><small>Failed attempts ÷ all attempts · scale 0–10%</small><div id="rates"></div></section></div>
-<footer>Fraud flags are simulated indicators. A flagged payment may still succeed. Successful value includes only records marked SUCCESS.
-<br>Source · <a href="https://www.kaggle.com/datasets/skullagos5246/upi-transactions-2024-dataset">Krypton, UPI Transactions 2024</a> · CC0 · Dashboard built for kantamani67</footer></main>
-<script>
-const data=__DATA__;
-const el=id=>document.getElementById(id), fmt=n=>n.toLocaleString('en-IN');
-const unique=k=>[...new Set(data.map(d=>d[k]))].sort();
-const sum=(rows,k)=>rows.reduce((a,d)=>a+d[k],0);
-for(const key of ['kind','network']){
- for(const v of unique(key))el(key).add(new Option(v,v));
- el(key).onchange=render;
-}
-el('reset').onclick=()=>{el('kind').value=el('network').value='';render()};
-function render(){
- const rows=data.filter(d=>['kind','network'].every(k=>!el(k).value||el(k).value===d[k]));
- const n=sum(rows,'attempts'),failed=sum(rows,'failures'),flags=sum(rows,'flags');
- el('metrics').innerHTML=[['Attempts',fmt(n)],['Successful value','₹'+(sum(rows,'successful_inr')/1e7).toFixed(2)+' Cr'],['Failures · '+fmt(failed),(100*failed/n).toFixed(2)+'%'],['Flags · '+fmt(flags),(100*flags/n).toFixed(3)+'%']].map(([k,v])=>'<article><small>'+k+'</small><strong>'+v+'</strong></article>').join('');
- const counts=unique('month').map(m=>sum(rows.filter(d=>d.month===m),'attempts'));
- el('chart').innerHTML=counts.map((v,i)=>{
- const month='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[i],tip=month+' · '+fmt(v)+' attempts';
- return '<div class="col" tabindex="0" aria-label="'+tip+'" title="'+tip+'"><span>'+fmt(v)+'</span><div class="bar" style="height:'+v/Math.max(...counts)*76+'%"></div>'+month+'</div>';
- }).join('');
- el('rates').innerHTML=unique('network').map(k=>{
- const group=rows.filter(d=>d.network===k),total=sum(group,'attempts');
- if(!total)return '';
- const rate=100*sum(group,'failures')/total;
- return '<div class="row">'+k+'<small>'+fmt(total)+' attempts</small>'+rate.toFixed(2)+'%</div><div class="track"><div style="width:'+rate*10+'%"></div></div>';
- }).join('');
-}
-render();
-</script></html>
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PayPulse • UPI payment intelligence</title>
+<meta name="description" content="Explore 250,000 synthetic UPI payments across time, banks, devices and sender groups. Inspect the SQL and statistical tests.">
+<link rel="stylesheet" href="style.css"></head>
+<body id="top">
+<header><nav class="wrap"><a class="logo" href="#top"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#7049ee"/><path d="M5 18h6l4-10 4 18 4-10h6" fill="none" stroke="white" stroke-linejoin="round" stroke-width="2.5"/></svg>PayPulse</a>
+<div id="links"><a href="#overview">Overview</a><a href="#dashboards">Dashboards</a><a href="#insights">Insights</a><a href="#methods">Analysis</a><a href="#resources">Resources</a><a href="#about">About</a></div>
+<button id="theme" aria-label="Switch color theme">☾</button><a class="git" href="https://github.com/kantamani67/PayPulse-UPI-Payment-Intelligence-Risk-Analytics">GitHub ↗</a><button id="menu" aria-label="Navigation" aria-expanded="false">☰</button></nav></header>
+<main>
+<div class="hero" id="overview"><div class="wrap lead">
+<div><div class="eyebrow"><i></i> INDIA &nbsp; / &nbsp; UPI &nbsp; / &nbsp; 2024</div>
+<h1>Payment peaks.<br><span>Reliability gaps.</span></h1>
+<p>Explore 250,000 synthetic UPI attempts to see when demand peaks, where payments fail and how often transactions get flagged.</p>
+<div class="buttons"><a href="#dashboards" class="primary">Explore dashboards ↓</a><a href="#methods">View analysis ↗</a></div></div>
+<div class="feature"><div class="eyebrow">TRANSACTIONS BY HOUR</div><div class="big">21,232 <small>at the 19:00 peak</small></div>
+<div id="curve"></div><div class="legend">All attempts · 1 Jan – 30 Dec 2024 · Recorded hour</div></div>
+</div></div>
+<section id="dashboards" class="wrap">
+<div class="head"><div><div class="eyebrow">01 &nbsp; / &nbsp; INTERACTIVE DASHBOARDS</div><h2>Explore payments</h2></div><button id="export">↓ &nbsp; Export CSV</button></div>
+<div class="tabs" id="tabs"></div>
+<div class="filters" id="filters"></div>
+<div class="head summary"><div id="scope" role="status">Loading transaction records…</div><button id="reset">Reset filters</button></div>
+<div id="kpis" class="grid four"></div>
+<div id="charts" class="grid two"></div>
+<details><summary>View breakdown table and export definitions</summary><div class="scroll" id="table"></div>
+<p>The CSV contains the current breakdown and applied filters. Success, failure and flag rates divide by attempts. Successful value includes successful payments only. A flag can occur on either outcome.</p></details>
+</section>
+<div class="tint"><section class="wrap" id="insights">
+<div class="eyebrow">02 &nbsp; / &nbsp; FULL SAMPLE</div><h2>Where to investigate first</h2>
+<div class="grid three">
+<article><b>01 / Demand</b><h3>The evening rush</h3><p>19:00–19:59 accounts for 21,232 attempts, or 8.49% of the sample. Compare processing times at 18:00, 19:00 and 20:00 before changing capacity.</p></article>
+<article><b>02 / Reliability</b><h3>Volume changes the ranking</h3><p>4G accounts for 7,464 failures, but 3G has the highest failure rate at 5.22%. Check error codes and payment mix before attributing failures to connectivity.</p></article>
+<article><b>03 / Risk</b><h3>Flags need follow-up</h3><p>459 of 480 flagged attempts succeeded. Review confirmed outcomes before treating any flagged value as a loss. The dataset has no investigation results.</p></article></div>
+</section></div>
+<section class="wrap" id="methods"><div class="eyebrow">03 &nbsp; / &nbsp; METHODS</div><h2>Behind the numbers</h2>
+<p>Python validates the source, SQLite groups transactions, and SciPy tests associations. The browser reads compact records and recalculates each filtered view locally. The tests and code below use the full sample.</p>
+<h3>Statistical tests</h3><div id="tests" class="grid three"></div>
+<p>Each Pearson chi-square test asks whether two categories are associated. At a 5% threshold, none provides sufficient evidence of an association. This assumes independent attempts, which cannot be verified without customer IDs.</p>
+<h3>SQL explorer</h3><div id="sql"></div>
+<h3>Python explorer</h3><div id="python"></div>
+<details><summary>Data quality and limitations</summary><p>Nine checks cover dimensions, missing values, unique IDs, status, flags, amounts, hours, weekdays and weekends. All passed. The sample covers 365 days of leap year 2024, ending 30 December. The time zone is unspecified. Results describe synthetic data only. Age and state breakdowns count attempts, so they cannot establish customer retention.</p></details>
+</section>
+<div class="tint"><section class="wrap" id="resources"><div class="eyebrow">04 &nbsp; / &nbsp; RESOURCES</div><h2>Project files</h2><div class="grid three" id="files"></div></section></div>
+<section id="about" class="wrap"><div class="eyebrow">05 &nbsp; / &nbsp; ABOUT</div><h2>kantamani67</h2>
+<p>PayPulse is a data analytics portfolio project exploring payment reliability with Python, SQL and interactive visualisation. Built with assistance from OpenAI Codex using Krypton’s synthetic UPI dataset (CC0).</p>
+<div class="buttons"><a href="https://github.com/kantamani67">GitHub profile ↗</a><a href="https://www.kaggle.com/datasets/skullagos5246/upi-transactions-2024-dataset">Dataset ↗</a><a href="#top">Back to top ↑</a></div></section>
+</main>
+<script>const meta=__META__;</script>
+<script src="app.js"></script>
+__PARTS__
+<script>start()</script></body></html>
