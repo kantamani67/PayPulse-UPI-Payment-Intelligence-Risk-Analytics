@@ -1,0 +1,5 @@
+transaction type,attempts,flags,failures,failures_pct,flags_pct
+Bill Payment,37368,77,1824,4.8812,0.2061
+P2M,87660,167,4339,4.9498,0.1905
+P2P,112445,206,5575,4.958,0.1832
+Recharge,12527,30,638,5.093,0.2395

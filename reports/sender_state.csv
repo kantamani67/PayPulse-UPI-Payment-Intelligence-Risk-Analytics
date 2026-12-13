@@ -1,0 +1,11 @@
+sender_state,attempts,flags,failures,failures_pct,flags_pct
+Andhra Pradesh,20006,35,1000,4.9985,0.1749
+Delhi,24870,50,1237,4.9739,0.201
+Gujarat,20061,43,959,4.7804,0.2143
+Karnataka,29756,69,1447,4.8629,0.2319
+Maharashtra,37427,71,1842,4.9216,0.1897
+Rajasthan,19981,46,958,4.7946,0.2302
+Tamil Nadu,25367,40,1298,5.1169,0.1577
+Telangana,22435,39,1056,4.7069,0.1738
+Uttar Pradesh,30125,52,1572,5.2183,0.1726
+West Bengal,19972,35,1007,5.0421,0.1752
