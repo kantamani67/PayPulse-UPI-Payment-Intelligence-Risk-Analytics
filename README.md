@@ -1,5 +1,7 @@
 # PayPulse — UPI Payment Intelligence & Risk Analytics
 
+**[Open the live PayPulse dashboard](https://kantamani67.github.io/PayPulse-UPI-Payment-Intelligence-Risk-Analytics/)**
+
 **Where should a payments team investigate first?** In this synthetic sample, 4G accounts for 7,464 of 12,376 failures, largely because it carries about 60% of all attempts. The highest observed failure rate belongs to 3G, which carries only 5% of volume. The difference in rates is too small to justify blaming a network.
 
 [Download the project](https://github.com/kantamani67/PayPulse-UPI-Payment-Intelligence-Risk-Analytics/archive/refs/heads/main.zip) · [Dashboard source](index.html) · [Network breakdown](reports/network_type.csv) · [Hourly demand](reports/hour_of_day.csv) · [SQL](analysis.sql) · [Python](build.py)
